@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment files (never commit these!)
+.env
+server/.env
+client/.env
+
+# Build output
+client/dist/
+client/.vite/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
