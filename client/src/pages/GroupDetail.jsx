@@ -8,7 +8,7 @@ import Modal from '../components/ui/Modal';
 import { PageLoader, EmptyState, ErrorAlert, LoadingSpinner } from '../components/ui/Feedback';
 import {
     ArrowLeft, Plus, UserPlus, Receipt, ArrowRightLeft,
-    TrendingUp, TrendingDown, Trash2, RefreshCw, Wallet
+    TrendingUp, TrendingDown, Trash2, RefreshCw, Wallet, Users
 } from 'lucide-react';
 
 const CATEGORY_EMOJI = {
@@ -47,10 +47,10 @@ function ExpenseRow({ expense, currentUserId, onDelete }) {
             {/* Amount info */}
             <div className="text-right flex-shrink-0">
                 <p className="text-white font-semibold text-sm">
-                    ${Number(expense.total_amount).toFixed(2)}
+                    ₹{Number(expense.total_amount).toFixed(2)}
                 </p>
                 {myShare && !iPaid && (
-                    <p className="text-red-400 text-xs">your share: ${Number(myShare.amount).toFixed(2)}</p>
+                    <p className="text-red-400 text-xs">your share: ₹{Number(myShare.amount).toFixed(2)}</p>
                 )}
                 {iPaid && (
                     <p className="text-emerald-400 text-xs">you paid</p>
@@ -88,7 +88,7 @@ function DebtRow({ debt, currentUserId }) {
                 </p>
             </div>
             <span className={`font-bold text-sm ${isIPaying ? 'text-red-400' : 'text-emerald-400'}`}>
-                ${debt.amount.toFixed(2)}
+                ₹{debt.amount.toFixed(2)}
             </span>
         </div>
     );
@@ -290,7 +290,7 @@ export default function GroupDetail() {
                     <div className="glass-card p-4 text-center">
                         <p className="text-xs text-white/40 mb-1">Total Paid</p>
                         <p className="text-xl font-bold text-white">
-                            ${expenses.filter(e => e.paid_by === user.id)
+                            ₹{expenses.filter(e => e.paid_by === user.id)
                                       .reduce((a, e) => a + Number(e.total_amount), 0).toFixed(2)}
                         </p>
                     </div>
@@ -300,7 +300,7 @@ export default function GroupDetail() {
                         <p className={`text-xl font-bold ${myBalance.netBalance >= 0
                                       ? 'text-emerald-400' : 'text-red-400'}`}>
                             {myBalance.netBalance >= 0 ? '+' : '-'}
-                            ${Math.abs(myBalance.netBalance).toFixed(2)}
+                            ₹{Math.abs(myBalance.netBalance).toFixed(2)}
                         </p>
                     </div>
                     <button
@@ -378,7 +378,7 @@ export default function GroupDetail() {
                                     <div className="text-right">
                                         <p className={`text-sm font-bold ${m.netBalance >= 0
                                                        ? 'text-emerald-400' : 'text-red-400'}`}>
-                                            {m.netBalance >= 0 ? '+' : ''}${m.netBalance.toFixed(2)}
+                                            {m.netBalance >= 0 ? '+' : ''}₹{m.netBalance.toFixed(2)}
                                         </p>
                                         <p className="text-xs text-white/30">net</p>
                                     </div>
@@ -439,7 +439,7 @@ export default function GroupDetail() {
                                         </p>
                                     </div>
                                     <p className="text-emerald-400 font-bold text-sm">
-                                        ${Number(s.amount).toFixed(2)}
+                                        ₹{Number(s.amount).toFixed(2)}
                                     </p>
                                 </div>
                             ))}

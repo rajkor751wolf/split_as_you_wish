@@ -2,13 +2,17 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
     LayoutDashboard, Users, LogOut, Menu, X,
-    Wallet, ChevronDown, User
+    Wallet, ChevronDown, User, Receipt, CreditCard, PieChart, ArrowRightLeft
 } from 'lucide-react';
 import { useState } from 'react';
 
 const navLinks = [
-    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/groups',    label: 'Groups',    icon: Users },
+    { to: '/dashboard',      label: 'Dashboard',      icon: LayoutDashboard },
+    { to: '/transactions',   label: 'Transactions',   icon: Receipt },
+    { to: '/accounts',       label: 'Accounts',       icon: CreditCard },
+    { to: '/budgets',        label: 'Budgets',        icon: PieChart },
+    { to: '/lend-borrow',    label: 'Lend/Borrow',    icon: ArrowRightLeft },
+    { to: '/groups',         label: 'Split Expenses', icon: Users },
 ];
 
 export default function Navbar() {

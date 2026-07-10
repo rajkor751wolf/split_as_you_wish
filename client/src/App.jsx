@@ -1,11 +1,16 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import Layout      from './components/layout/Layout';
-import LandingPage from './pages/LandingPage';
-import Dashboard   from './pages/Dashboard';
-import GroupDetail from './pages/GroupDetail';
-import AddExpense  from './pages/AddExpense';
-import { PageLoader } from './components/ui/Feedback';
+import Layout              from './components/layout/Layout';
+import LandingPage         from './pages/LandingPage';
+import Dashboard           from './pages/Dashboard';
+import GroupDetail         from './pages/GroupDetail';
+import AddExpense          from './pages/AddExpense';
+import FinanceDashboard    from './pages/FinanceDashboard';
+import FinanceTransactions from './pages/FinanceTransactions';
+import FinanceAccounts     from './pages/FinanceAccounts';
+import FinanceBudgets      from './pages/FinanceBudgets';
+import FinanceLendBorrow   from './pages/FinanceLendBorrow';
+import { PageLoader }      from './components/ui/Feedback';
 
 // Protected route wrapper
 function ProtectedRoute({ children }) {
@@ -40,8 +45,12 @@ function AppRoutes() {
                     </ProtectedRoute>
                 }
             >
-                <Route path="dashboard"               element={<Dashboard />} />
-                <Route path="groups"                  element={<Navigate to="/dashboard" replace />} />
+                <Route path="dashboard"               element={<FinanceDashboard />} />
+                <Route path="transactions"            element={<FinanceTransactions />} />
+                <Route path="accounts"                element={<FinanceAccounts />} />
+                <Route path="budgets"                 element={<FinanceBudgets />} />
+                <Route path="lend-borrow"             element={<FinanceLendBorrow />} />
+                <Route path="groups"                  element={<Dashboard />} />
                 <Route path="groups/:id"              element={<GroupDetail />} />
                 <Route path="groups/:id/add-expense"  element={<AddExpense />} />
             </Route>

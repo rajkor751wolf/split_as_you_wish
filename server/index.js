@@ -5,6 +5,7 @@ import cors from 'cors';
 import groupRoutes      from './routes/groups.js';
 import expenseRoutes    from './routes/expenses.js';
 import settlementRoutes from './routes/settlements.js';
+import personalRoutes   from './routes/personal.js';
 
 const app  = express();
 const PORT = process.env.PORT || 4000;
@@ -25,6 +26,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/groups',      groupRoutes);
 app.use('/api/expenses',    expenseRoutes);
 app.use('/api/settlements', settlementRoutes);
+app.use('/api/personal',    personalRoutes);
 
 // ── Global error handler ──────────────────────────────────────
 app.use((err, _req, res, _next) => {

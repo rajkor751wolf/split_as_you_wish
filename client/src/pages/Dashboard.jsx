@@ -31,7 +31,7 @@ function StatCard({ label, amount, trend, color }) {
         <div className={`glass-card p-5 bg-gradient-to-br ${colorMap[color]}`}>
             <p className="text-xs font-semibold uppercase tracking-wider text-white/40 mb-2">{label}</p>
             <p className={`text-2xl font-bold ${colorMap[color].split(' ').at(-1)}`}>
-                ${Math.abs(amount).toFixed(2)}
+                ₹{Math.abs(amount).toFixed(2)}
             </p>
             {trend && (
                 <div className="flex items-center gap-1 mt-1">
@@ -83,7 +83,7 @@ export default function Dashboard() {
     const [loading,      setLoading]      = useState(true);
     const [error,        setError]        = useState('');
     const [showModal,    setShowModal]    = useState(false);
-    const [newGroup,     setNewGroup]     = useState({ name: '', description: '', category: 'other' });
+    const [newGroup,     setNewGroup]     = useState({ name: '', description: '', category: 'other', emails: '' });
     const [creating,     setCreating]     = useState(false);
     const [createError,  setCreateError]  = useState('');
 
@@ -110,10 +110,25 @@ export default function Dashboard() {
         }
         try {
             setCreating(true);
-            const { data } = await api.post('/api/groups', newGroup);
+            const { data } = await api.post('/api/groups', {
+                name: newGroup.name,
+                description: newGroup.description,
+                category: newGroup.category
+            });
+            
+            // Invite members if emails provided
+            const emails = newGroup.emails.split(',').map(e => e.trim()).filter(Boolean);
+            for (const email of emails) {
+                try {
+                    await api.post(`/api/groups/${data.id}/members`, { email });
+                } catch (e) {
+                    console.error('Failed to invite', email, e);
+                }
+            }
+
             setGroups(prev => [data, ...prev]);
             setShowModal(false);
-            setNewGroup({ name: '', description: '', category: 'other' });
+            setNewGroup({ name: '', description: '', category: 'other', emails: '' });
             navigate(`/groups/${data.id}`);
         } catch (err) {
             setCreateError(err.response?.data?.error || 'Failed to create group');
@@ -249,6 +264,23 @@ export default function Dashboard() {
                                 </option>
                             ))}
                         </select>
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-medium text-white/50 mb-1.5">
+                            Invite Members (Emails)
+                        </label>
+                        <input
+                            id="group-emails-input"
+                            type="text"
+                            className="input-field"
+                            placeholder="friend1@example.com, friend2@example.com"
+                            value={newGroup.emails}
+                            onChange={e => setNewGroup(p => ({ ...p, emails: e.target.value }))}
+                        />
+                        <p className="text-xs text-white/30 mt-1.5">
+                            Comma-separated emails of users who already have an account.
+                        </p>
                     </div>
 
                     <div className="flex gap-3 pt-2">

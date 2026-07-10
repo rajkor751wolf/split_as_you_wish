@@ -10,6 +10,8 @@ const SPLIT_TYPES = [
     { id: 'equal',      label: 'Equal',      icon: Equal,      desc: 'Split evenly among selected members' },
     { id: 'exact',      label: 'Exact',      icon: DollarSign, desc: 'Specify exact amount for each person' },
     { id: 'percentage', label: 'Percentage', icon: Percent,    desc: 'Split by percentage (must total 100%)' },
+    { id: 'shares',     label: 'Shares',     icon: Plus,       desc: 'Split proportionally by shares' },
+    { id: 'adjustment', label: 'Adjustment', icon: Minus,      desc: 'Equal split + specific adjustments' },
 ];
 
 const CATEGORIES = [
@@ -83,6 +85,13 @@ export default function AddExpense() {
 
     // Percentage sum
     const pctSum = participants.reduce((acc, m) => acc + (Number(splitValues[m.id]) || 0), 0);
+    // Shares sum
+    const sharesSum = participants.reduce((acc, m) => acc + (Number(splitValues[m.id]) || 0), 0);
+    // Adjustments sum
+    const adjSum = participants.reduce((acc, m) => acc + (Number(splitValues[m.id]) || 0), 0);
+    const adjBase = participants.length > 0 && amount 
+        ? ((Number(amount) - adjSum) / participants.length).toFixed(2)
+        : '—';
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -100,7 +109,7 @@ export default function AddExpense() {
         if (splitType === 'exact') {
             const exactSum = participants.reduce((a, m) => a + (Number(splitValues[m.id]) || 0), 0);
             if (Math.abs(exactSum - Number(amount)) > 0.02) {
-                return setError(`Exact amounts must sum to $${Number(amount).toFixed(2)} (currently $${exactSum.toFixed(2)})`);
+                return setError(`Exact amounts must sum to ₹${Number(amount).toFixed(2)} (currently ₹${exactSum.toFixed(2)})`);
             }
         }
 
@@ -111,8 +120,9 @@ export default function AddExpense() {
         } else {
             splits = participants.map(m => ({
                 user_id:    m.id,
-                amount:     splitType === 'exact'      ? Number(splitValues[m.id]) : undefined,
+                amount:     (splitType === 'exact' || splitType === 'adjustment') ? Number(splitValues[m.id]) : undefined,
                 percentage: splitType === 'percentage' ? Number(splitValues[m.id]) : undefined,
+                shares:     splitType === 'shares' ? Number(splitValues[m.id]) : undefined,
             }));
         }
 
@@ -177,7 +187,7 @@ export default function AddExpense() {
                         <div>
                             <label className="block text-xs font-medium text-white/50 mb-1.5">Amount *</label>
                             <div className="relative">
-                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 text-sm">$</span>
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 text-sm">₹</span>
                                 <input
                                     id="expense-amount"
                                     type="number"
@@ -280,12 +290,22 @@ export default function AddExpense() {
                         <h2 className="text-sm font-bold text-white/70 uppercase tracking-wider">Split Among</h2>
                         {splitType === 'equal' && amount && (
                             <span className="badge-purple">
-                                ${equalShare} each
+                                ₹{equalShare} each
                             </span>
                         )}
                         {splitType === 'percentage' && (
                             <span className={`badge ${Math.abs(pctSum - 100) < 0.01 ? 'badge-green' : 'badge-red'}`}>
                                 {pctSum.toFixed(1)}% / 100%
+                            </span>
+                        )}
+                        {splitType === 'shares' && (
+                            <span className="badge-purple">
+                                Total: {sharesSum} shares
+                            </span>
+                        )}
+                        {splitType === 'adjustment' && amount && (
+                            <span className="badge-purple">
+                                Base: ₹{adjBase} each
                             </span>
                         )}
                     </div>
@@ -325,16 +345,18 @@ export default function AddExpense() {
                                         {m.id === user.id ? `You (${m.full_name})` : m.full_name}
                                     </span>
 
-                                    {/* Value input for exact/percentage */}
-                                    {(splitType === 'exact' || splitType === 'percentage') && isSelected && (
+                                    {/* Value input for exact/percentage/shares/adjustment */}
+                                    {splitType !== 'equal' && isSelected && (
                                         <div className="relative w-28">
-                                            {splitType === 'exact' && (
-                                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-xs">$</span>
+                                            {(splitType === 'exact' || splitType === 'adjustment') && (
+                                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-xs">
+                                                    {splitType === 'adjustment' ? '+' : ''}₹
+                                                </span>
                                             )}
                                             <input
                                                 type="number"
                                                 step="0.01"
-                                                min="0"
+                                                min={splitType === 'adjustment' ? undefined : "0"}
                                                 className="input-field py-1.5 text-sm text-right pr-3 pl-6"
                                                 placeholder={splitType === 'percentage' ? '0' : '0.00'}
                                                 value={splitValues[m.id] || ''}
@@ -343,12 +365,15 @@ export default function AddExpense() {
                                             {splitType === 'percentage' && (
                                                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 text-xs">%</span>
                                             )}
+                                            {splitType === 'shares' && (
+                                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 text-xs">sh</span>
+                                            )}
                                         </div>
                                     )}
 
                                     {/* Equal: show computed share */}
                                     {splitType === 'equal' && isSelected && amount && (
-                                        <span className="text-white/50 text-sm w-20 text-right">${equalShare}</span>
+                                        <span className="text-white/50 text-sm w-20 text-right">₹{equalShare}</span>
                                     )}
                                 </div>
                             );
